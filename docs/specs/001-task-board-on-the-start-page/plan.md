@@ -4,32 +4,27 @@ shape: web-nextjs
 spec_hash: fb3a08818ff8
 summary: Task board at / that lists tasks from the Task API and creates them through a Server Action
 tasks:
-  - id: t1
-    title: Add the shared title check and texts
-    files: [lib/task-validation.ts, tests/task-validation.test.ts]
-    covers: [AC-001.5]
-    parallel_safe: true
-    depends_on: []
-    done: true
-  - id: t2
-    title: Add the server-side Task API client
-    files: [lib/tasks-api.ts, tests/tasks-api.test.ts, docs/env-vars.md]
-    covers: [AC-001.1, AC-001.2, AC-001.3, AC-001.4, AC-001.6, AC-001.7, AC-001.8]
-    parallel_safe: true
-    depends_on: []
-    done: true
-  - id: t3
-    title: Add the create action and the task board client component
-    files: [app/actions.ts, app/_components/task-board.tsx, app/globals.css, tests/task-board.test.tsx, tests/contract/adapter.ts]
-    covers: [AC-001.1, AC-001.2, AC-001.3, AC-001.4, AC-001.5, AC-001.6, AC-001.7, AC-001.8]
-    parallel_safe: true
-    depends_on: [t1, t2]
-  - id: t4
-    title: Replace the template start page with the task board
-    files: [app/page.tsx, app/_components/feature-card.tsx, app/_components/icons.tsx, tests/page.test.tsx, e2e/home.spec.ts, e2e/smoke.spec.ts]
-    covers: [AC-001.1, AC-001.2, AC-001.7]
-    parallel_safe: true
-    depends_on: [t3]
+- id: t1
+  title: Add the shared title check and texts
+  files: [lib/task-validation.ts, tests/task-validation.test.ts]
+  covers: [AC-001.5]
+  parallel_safe: true
+  depends_on: []
+  done: true
+- id: t2
+  title: Add the server-side Task API client
+  files: [lib/tasks-api.ts, tests/tasks-api.test.ts, docs/env-vars.md]
+  covers: [AC-001.1, AC-001.2, AC-001.3, AC-001.4, AC-001.6, AC-001.7, AC-001.8]
+  parallel_safe: true
+  depends_on: []
+  done: true
+- id: t4
+  title: Replace the template start page with the task board
+  files: [app/page.tsx, app/_components/feature-card.tsx, app/_components/icons.tsx, tests/page.test.tsx, e2e/home.spec.ts,
+    e2e/smoke.spec.ts, app/actions.ts, app/_components/task-board.tsx, app/globals.css, tests/task-board.test.tsx, tests/contract/adapter.ts]
+  covers: [AC-001.1, AC-001.2, AC-001.7, AC-001.3, AC-001.4, AC-001.5, AC-001.6, AC-001.8]
+  parallel_safe: true
+  depends_on: [t1, t2]
 ---
 
 # Plan — 001 Task board on the start page
@@ -70,7 +65,22 @@ Contract, module signatures and behaviour: [design.md](design.md). Screen, state
 
 **Done when:** `tests/tasks-api.test.ts` passes; `devbox run quality` is clean.
 
-## t3 — Add the create action and the task board client component
+## t4 — Replace the template start page with the task board
+
+**Files:** app/page.tsx, app/_components/feature-card.tsx, app/_components/icons.tsx, tests/page.test.tsx, e2e/home.spec.ts, e2e/smoke.spec.ts, app/actions.ts, app/_components/task-board.tsx, app/globals.css, tests/task-board.test.tsx, tests/contract/adapter.ts
+**Covers:** AC-001.1, AC-001.2, AC-001.7, AC-001.3, AC-001.4, AC-001.5, AC-001.6, AC-001.8
+**Goal:** `/` is the task board: the server reads the list per request and hands it to `TaskBoard`; the template content and its now unused components go.
+
+**Implementation notes:**
+- `app/page.tsx`: `export const dynamic = "force-dynamic"`; `async` default export; `const initial = await listTasks()`; render `main#main-content` > `h1.section-title` "Task board" and `<TaskBoard initial={initial} create={createTaskAction} />`.
+- Delete `app/_components/feature-card.tsx` and `app/_components/icons.tsx` (no other importer).
+- `tests/page.test.tsx`: rewrite for the board (`render(await HomePage())` with stubbed `fetch` and `API_URL`): main landmark id, single `h1` "Task board", `h2`s "New task" and "Tasks" in order.
+- `e2e/home.spec.ts`: expect `h1` "Task board" instead of the template heading; replace the "Check health" link test with a request to `/api/health`; keep the 404 and phone-width tests.
+- `e2e/smoke.spec.ts`: keep the root-page check; add a read-only `@smoke` test that the Tasks section shows a list or "No tasks yet." and not the load-error text; add a `@smoke @writes` test that creates `smoke-<uuid>` (no due date) via `gotoHydrated` and sees it appear last with "No due date".
+
+**Done when:** the acceptance tests for AC-001.1, AC-001.2 and AC-001.7 pass, `devbox run test` passes with the 80% coverage gate, and `devbox run quality` is clean.
+
+**Merged from t3 — Add the create action and the task board client component** (t3's acceptance tests render HomePage(), which only t4 changes; the split left t3 unable to go green alone):
 
 **Files:** app/actions.ts, app/_components/task-board.tsx, app/globals.css, tests/task-board.test.tsx, tests/contract/adapter.ts
 **Covers:** AC-001.1, AC-001.2, AC-001.3, AC-001.4, AC-001.5, AC-001.6, AC-001.7, AC-001.8
@@ -88,17 +98,3 @@ Contract, module signatures and behaviour: [design.md](design.md). Screen, state
 
 **Done when:** the acceptance tests for AC-001.3 to AC-001.6 and AC-001.8 that render `TaskBoard` pass, `tests/contract.test.ts` passes, and `devbox run quality` is clean.
 
-## t4 — Replace the template start page with the task board
-
-**Files:** app/page.tsx, app/_components/feature-card.tsx, app/_components/icons.tsx, tests/page.test.tsx, e2e/home.spec.ts, e2e/smoke.spec.ts
-**Covers:** AC-001.1, AC-001.2, AC-001.7
-**Goal:** `/` is the task board: the server reads the list per request and hands it to `TaskBoard`; the template content and its now unused components go.
-
-**Implementation notes:**
-- `app/page.tsx`: `export const dynamic = "force-dynamic"`; `async` default export; `const initial = await listTasks()`; render `main#main-content` > `h1.section-title` "Task board" and `<TaskBoard initial={initial} create={createTaskAction} />`.
-- Delete `app/_components/feature-card.tsx` and `app/_components/icons.tsx` (no other importer).
-- `tests/page.test.tsx`: rewrite for the board (`render(await HomePage())` with stubbed `fetch` and `API_URL`): main landmark id, single `h1` "Task board", `h2`s "New task" and "Tasks" in order.
-- `e2e/home.spec.ts`: expect `h1` "Task board" instead of the template heading; replace the "Check health" link test with a request to `/api/health`; keep the 404 and phone-width tests.
-- `e2e/smoke.spec.ts`: keep the root-page check; add a read-only `@smoke` test that the Tasks section shows a list or "No tasks yet." and not the load-error text; add a `@smoke @writes` test that creates `smoke-<uuid>` (no due date) via `gotoHydrated` and sees it appear last with "No due date".
-
-**Done when:** the acceptance tests for AC-001.1, AC-001.2 and AC-001.7 pass, `devbox run test` passes with the 80% coverage gate, and `devbox run quality` is clean.
