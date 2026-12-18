@@ -1,7 +1,7 @@
 ---
 spec_id: 001-task-board-on-the-start-page
 title: Task board on the start page
-status: approved
+status: building
 priority: P1
 shape: web-nextjs
 parent: ika100-demo/taskboard51-gitops:001-persistent-tasks-and-web-task-board
@@ -156,3 +156,4 @@ Show `due_date` as the API's string; do not parse it into a Date (time-zone shif
 
 - 2026-12-18 created from the system plan, with its criteria (spec 147)
 - 2026-12-18 approved
+- 2026-12-18 building
