@@ -12,3 +12,21 @@ test("the root page loads at the base URL @smoke", async ({ page }) => {
   await gotoHydrated(page, "/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
+
+test("the task list loads without an error @smoke", async ({ page }) => {
+  await gotoHydrated(page, "/");
+  const tasks = page.getByRole("region", { name: "Tasks" });
+  await expect(tasks).toBeVisible();
+  await expect(tasks.getByText("Tasks could not be loaded. Try again later.")).toHaveCount(0);
+  await expect(tasks.getByRole("listitem").first().or(tasks.getByText("No tasks yet."))).toBeVisible();
+});
+
+test("a task can be added @smoke @writes", async ({ page }) => {
+  const title = `smoke-${crypto.randomUUID()}`;
+  await gotoHydrated(page, "/");
+  await page.getByLabel("Title").fill(title);
+  await page.getByRole("button", { name: "Add task" }).click();
+  const last = page.getByRole("region", { name: "Tasks" }).getByRole("listitem").last();
+  await expect(last).toContainText(title);
+  await expect(last).toContainText("No due date");
+});
