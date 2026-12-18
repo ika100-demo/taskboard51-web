@@ -164,7 +164,11 @@ describe("task board: title validation", () => {
     await openBoard();
     fill("Some title", "2027-02-02");
     submit();
-    expect(await screen.findByText(TITLE_MESSAGE)).toBeInTheDocument();
+    const message = await screen.findByText(TITLE_MESSAGE);
+    expect(message).toBeInTheDocument();
+    expect(message.id).toBe("task-title-error");
+    expect(titleInput()).toHaveAttribute("aria-invalid", "true");
+    expect(titleInput()).toHaveAttribute("aria-describedby", "task-title-error");
     expect(posts()).toHaveLength(1);
     expect(titleInput().value).toBe("Some title");
     expect(dueInput().value).toBe("2027-02-02");
