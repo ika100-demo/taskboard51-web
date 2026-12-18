@@ -9,6 +9,12 @@ Configuration is read exclusively from environment variables. Defaults below are
 | `PORT` | `3000` | HTTP port the server listens on. |
 | `NODE_ENV` | `production` (in the image) | Node environment. |
 
+## Task API
+
+| Variable | Default | Description |
+|---|---|---|
+| `API_URL` | _(unset — task list and creation fail)_ | Base URL of the Task API without a trailing slash. Cluster value `http://taskboard51-api`, set by the gitops repo. |
+
 ## Observability
 
 | Variable | Default | Description |
